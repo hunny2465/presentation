@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentation: Automobile Sector Analysis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS for Animations and Styling -->
+    <style>
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Prevent scrollbars */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        #slides-wrapper {
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 2rem 4rem;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            visibility: visible;
+            position: relative;
+        }
+        .slide.exiting {
+            transform: translateX(-50px);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animated-item {
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .slide.active .animated-item:nth-child(1) { animation-delay: 0.1s; }
+        .slide.active .animated-item:nth-child(2) { animation-delay: 0.2s; }
+        .slide.active .animated-item:nth-child(3) { animation-delay: 0.3s; }
+        .slide.active .animated-item:nth-child(4) { animation-delay: 0.4s; }
+        .slide.active .animated-item:nth-child(5) { animation-delay: 0.5s; }
+        
+        .slide.active .chart-container, .slide.active .chart-insights {
+             animation: fadeInUp 0.6s ease-out 0.3s forwards;
+             opacity: 0;
+        }
+
+        .insight-item {
+            transition: opacity 0.3s ease-in-out, max-height 0.3s ease-in-out, margin 0.3s ease-in-out;
+            overflow: hidden;
+            max-height: 150px;
+        }
+        .insight-item.hidden-insight {
+            opacity: 0;
+            max-height: 0;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        
+        .chart-logo {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            object-fit: contain; /* Added for img tags */
+            opacity: 0;
+            transform: scale(0.7) rotate(-10deg) translateX(-100px) translateY(-200px);
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.7));
+        }
+        .chart-logo.logo-visible {
+            opacity: 1;
+            transform: scale(1) rotate(0deg) translateX(-350px) translateY(-10px);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="presentation-container" class="w-screen h-screen bg-gray-900 text-gray-200 flex flex-col">
+        <div id="slides-wrapper" class="flex-grow w-full h-full relative">
+
+            <!-- Slide 1: Title -->
+            <div class="slide active">
+                <div class="w-full max-w-6xl mx-auto text-center">
+                    <h1 class="text-5xl md:text-7xl font-extrabold text-blue-400 animated-item">Project Report on the Automobile Sector</h1>
+                    <p class="mt-6 text-2xl md:text-3xl text-gray-300 animated-item">An Analysis of Market Share, Trends, and Management Principles</p>
+                </div>
+            </div>
+
+            <!-- Slide 2: Introduction -->
+            <div class="slide">
+                <div class="w-full max-w-6xl mx-auto">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-8 text-blue-400 animated-item">Introduction</h2>
+                    <ul class="space-y-6 text-xl md:text-2xl text-gray-300 list-disc list-inside">
+                        <li class="animated-item">The automobile sector is a pillar of global industrial development and a key driver of India's economic growth.</li>
+                        <li class="animated-item">It significantly contributes to GDP, generates large-scale employment, and links to sectors like steel, oil, and electronics.</li>
+                        <li class="animated-item">Analyzing this sector connects management principles with real-world practices, exploring market share, trends, and future directions.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Slide 3: Global Market Share (Pie Chart) -->
+            <div class="slide">
+                <div class="w-full max-w-6xl mx-auto">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6 text-center text-blue-400 animated-item">Global Automobile Market Share (2023-2024)</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center mt-6">
+                        <div class="relative h-96 w-full chart-container">
+                            <canvas id="globalMarketShareChart"></canvas>
+                            <!-- Logo Container -->
+                            <div id="global-logo-container" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <!-- PASTE LOGO URL FOR TOYOTA IN THE SRC ATTRIBUTE BELOW -->
+                                <img data-index="0" class="chart-logo" src="https://i.postimg.cc/D0H4SY6Y/toyota.png="Toyota Logo">
+                                <!-- PASTE LOGO URL FOR VOLKSWAGEN IN THE SRC ATTRIBUTE BELOW -->
+                                <img data-index="1" class="chart-logo" src="https://i.postimg.cc/pLty3j68/Wolkswagen.png" alt="Volkswagen Logo">
+                                <!-- PASTE LOGO URL FOR TESLA IN THE SRC ATTRIBUTE BELOW -->
+                                <img data-index="2" class="chart-logo" src="https://i.postimg.cc/k4MbzSDw/tesla.png" alt="Tesla Logo">
+				<!-- PASTE LOGO URL FOR OTHERS IN THE SRC ATTRIBUTE BELOW -->
+				<img data-index="3" class="chart-logo" src="https://i.postimg.cc/k47QCZYQ/others.png" alt="Others Logo">
+                            </div>
+                        </div>
+                        <div id="global-insights" class="text-gray-300 space-y-5 text-xl md:text-2xl chart-insights">
+                             <h3 class="text-3xl font-semibold text-gray-100 animated-item">Key Insights:</h3>
+                            <p class="insight-item animated-item" data-index="0"><strong class="font-semibold text-red-500">Toyota's Leadership:</strong> With a 10.5% share, Toyota continues to dominate, showcasing its massive scale and consumer trust.</p>
+                            <p class="insight-item animated-item" data-index="1"><strong class="font-semibold text-blue-500">Strong Competition:</strong> Volkswagen follows closely at 7.8%, maintaining its position as a major global player.</p>
+                            <p class="insight-item animated-item" data-index="2"><strong class="font-semibold text-teal-400">The Rise of EVs:</strong> Tesla's 4% share is highly significant, demonstrating the rapid growth and impact of electric vehicles.</p>
+                            <p class="insight-item animated-item" data-index="3"><strong class="font-semibold text-stone-400">Fragmented Market:</strong> The large "Other" category highlights the diversity of the market, with numerous smaller manufacturers competing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Indian Market Share (Bar Graph) -->
+            <div class="slide">
+                 <div class="w-full max-w-6xl mx-auto">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6 text-center text-blue-400 animated-item">Indian Passenger Vehicle Market Share (2024)</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center mt-6">
+                         <div class="relative h-96 w-full chart-container">
+                            <canvas id="indianMarketShareChart"></canvas>
+                             <!-- Logo Container -->
+
+
+                            <div id="indian-logo-container" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+
+
+                                <!-- PASTE LOGO URL FOR MARUTI SUZUKI IN THE SRC ATTRIBUTE BELOW -->
+                                <img data-index="0" class="chart-logo" src="https://i.postimg.cc/xTZ3m6qQ/maruti.png">
+                                <!-- PASTE LOGO URL FOR HYUNDAI IN THE SRC ATTRIBUTE BELOW -->
+                                <img data-index="1" class="chart-logo" src="https://i.postimg.cc/90tsMvcc/hyundai.png">
+                                <!-- PASTE LOGO URL FOR TATA MOTORS IN THE SRC ATTRIBUTE BELOW -->
+                                <img data-index="2" class="chart-logo" src="https://i.postimg.cc/L6JzmjDb/tata.png" alt="Tata Motors Logo">
+                                <!-- PASTE LOGO URL FOR MAHINDRA IN THE SRC ATTRIBUTE BELOW -->
+                                <img data-index="3" class="chart-logo" src="https://i.postimg.cc/zDns0RK4/mahindra.png">
+				<!-- PASTE LOGO URL FOR OTHERS IN THE SRC ATTRIBUTE BELOW -->
+				<img data-index="4" class="chart-logo" src="https://i.postimg.cc/k47QCZYQ/others.png">
+                            </div>
+                        </div>
+                        <div id="indian-insights" class="text-gray-300 space-y-5 text-xl md:text-2xl chart-insights">
+                             <h3 class="text-3xl font-semibold text-gray-100 animated-item">Key Insights:</h3>
+                            <p class="insight-item animated-item" data-index="0"><strong class="font-semibold text-red-500">Maruti Suzuki's Dominance:</strong> Holding over 40% of the market, its position is exceptionally strong, reflecting deep market penetration.</p>
+                            <p class="insight-item animated-item" data-index="1"><strong class="font-semibold text-blue-500">Hyundai's Position:</strong> With 15% share, Hyundai stands as the second-largest player in the competitive Indian market.</p>
+                            <p class="insight-item animated-item" data-index="2"><strong class="font-semibold text-amber-500">Tata's Growth:</strong> At 14%, Tata Motors is a strong contender, showcasing the success of its modern vehicle lineup.</p>
+                            <p class="insight-item animated-item" data-index="3"><strong class="font-semibold text-emerald-500">Mahindra's Strength:</strong> Mahindra's 7% share highlights its significant presence, particularly in the SUV segment.</p>
+                            <p class="insight-item animated-item" data-index="4"><strong class="font-semibold text-violet-500">Other Players:</strong> The remaining 24% is comprised of various other brands, indicating a diverse and competitive landscape.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Slides (5-9) -->
+            <div class="slide">
+                <div class="w-full max-w-6xl mx-auto"><h2 class="text-4xl md:text-5xl font-bold mb-8 text-blue-400 animated-item">Recent Trends Transforming the Sector</h2><ul class="space-y-6 text-xl md:text-2xl text-gray-300 list-disc list-inside"><li class="animated-item"><strong class="font-semibold text-gray-100">Shift towards Electric Vehicles (EVs):</strong> Driven by government incentives and environmental concerns.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Digitalization & Smart Manufacturing:</strong> Use of AI, robotics, and automation to optimize efficiency.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Sustainability & Green Mobility:</strong> Focus on carbon-neutral vehicles and eco-friendly supply chains.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Changing Consumer Behavior:</strong> Rise of shared mobility and preference for connected cars.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Global Supply Chain Challenges:</strong> Forcing strategic sourcing changes due to disruptions.</li></ul></div>
+            </div>
+            <div class="slide">
+                 <div class="w-full max-w-6xl mx-auto"><h2 class="text-4xl md:text-5xl font-bold mb-8 text-blue-400 animated-item">Connecting Management Theory to Practice</h2><ul class="space-y-6 text-xl md:text-2xl text-gray-300"><li class="animated-item"><strong class="font-semibold text-gray-100">Classical Theories:</strong> Taylor's efficiency principles are seen in modern assembly lines.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Behavioral Approach:</strong> Motivation is applied through Toyota's quality circles and Kaizen practices.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Systems Approach:</strong> Views the sector as an interconnected network of suppliers, makers, and customers.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Contingency Approach:</strong> Shown by how different companies adapt their EV strategies to their unique circumstances.</li></ul></div>
+            </div>
+            <div class="slide">
+                <div class="w-full max-w-6xl mx-auto"><h2 class="text-4xl md:text-5xl font-bold mb-8 text-blue-400 animated-item">The Road Ahead: Future of the Sector</h2><ul class="space-y-6 text-xl md:text-2xl text-gray-300 list-disc list-inside"><li class="animated-item"><strong class="font-semibold text-gray-100">Rise of Electric/Hybrid Vehicles:</strong> India aims for 30% EV penetration by 2030.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Autonomous & Connected Vehicles:</strong> AI, sensors, and 5G will make driverless cars a reality.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Carbon Neutrality:</strong> Aligning with global goals to be carbon-neutral by 2050 through green tech.</li><li class="animated-item"><strong class="font-semibold text-gray-100">Mobility-as-a-Service (MaaS):</strong> A shift from product ownership to service-based models.</li></ul></div>
+            </div>
+            <div class="slide">
+                <div class="w-full max-w-6xl mx-auto"><h2 class="text-4xl md:text-5xl font-bold mb-8 text-blue-400 animated-item">Conclusion</h2><ul class="space-y-6 text-xl md:text-2xl text-gray-300 list-disc list-inside"><li class="animated-item">The Indian automobile industry is at a critical turning point, balancing tradition with modern innovation.</li><li class="animated-item">Success hinges on integrating efficiency, motivation, systems thinking, and flexibility.</li><li class="animated-item">This sector perfectly illustrates how academic principles are practical tools for a dynamic industry.</li><li class="animated-item">The future belongs to companies that are innovative, adaptable, and socially responsible.</li></ul></div>
+            </div>
+            <div class="slide">
+                <div class="w-full max-w-6xl mx-auto text-center"><h1 class="text-5xl md:text-7xl font-extrabold text-blue-400 animated-item">Thank You</h1><p class="mt-6 text-2xl md:text-3xl text-gray-300 animated-item"></p></div>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 p-4 flex justify-between items-center border-t border-gray-700">
+            <button id="prev-btn" class="px-6 py-3 text-lg bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 disabled:bg-gray-500 disabled:cursor-not-allowed transform hover:scale-105 transition-all duration-200">Previous</button>
+            <div class="text-lg font-medium text-gray-200">Slide <span id="current-slide-num">1</span> of <span id="total-slides-num">9</span></div>
+            <button id="next-btn" class="px-6 py-3 text-lg bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 disabled:bg-gray-500 disabled:cursor-not-allowed transform hover:scale-105 transition-all duration-200">Next</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const currentSlideEl = document.getElementById('current-slide-num');
+            let currentSlideIndex = 0;
+
+            function showSlide(index) {
+                const oldSlide = slides[currentSlideIndex];
+                if (oldSlide) oldSlide.classList.add('exiting');
+                slides.forEach(slide => slide.classList.remove('active'));
+                
+                const newSlide = slides[index];
+                newSlide.classList.add('active');
+
+                setTimeout(() => { if (oldSlide) oldSlide.classList.remove('exiting'); }, 500);
+
+                currentSlideIndex = index;
+                currentSlideEl.textContent = index + 1;
+                prevBtn.disabled = index === 0;
+                nextBtn.disabled = index === slides.length - 1;
+                
+                if (index === 2 && !Chart.getChart('globalMarketShareChart')) initGlobalChart();
+                if (index === 3 && !Chart.getChart('indianMarketShareChart')) initIndianChart();
+            }
+
+            prevBtn.addEventListener('click', () => { if (currentSlideIndex > 0) showSlide(currentSlideIndex - 1); });
+            nextBtn.addEventListener('click', () => { if (currentSlideIndex < slides.length - 1) showSlide(currentSlideIndex + 1); });
+            
+            const lightTextColor = '#E5E7EB';
+            const gridColor = '#4B5563';
+            const commonChartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'bottom', labels: { color: lightTextColor, padding: 25, font: { size: 18 } } },
+                    // IMPORTANT: We configure the tooltip here
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleFont: { size: 16, weight: 'bold' },
+                        bodyFont: { size: 14 },
+                        padding: 10,
+                        cornerRadius: 5
+                    }
+                },
+                animation: { duration: 1000, easing: 'easeOutQuart' }
+            };
+
+            function setupChartHover(canvasId, insightsId, logoContainerId) {
+                const canvas = document.getElementById(canvasId);
+                const insightItems = document.querySelectorAll(`#${insightsId} .insight-item`);
+                const logos = document.querySelectorAll(`#${logoContainerId} .chart-logo`);
+                let lastHoveredIndex = null;
+
+                const handleHover = (evt, elements, chart) => {
+                    // Manually control the chart's tooltip
+                    const tooltip = chart.tooltip;
+                    if (elements.length > 0) {
+                        tooltip.setActiveElements(elements, {x: evt.x, y: evt.y});
+                    } else {
+                        tooltip.setActiveElements([], {x:0, y:0});
+                    }
+                    chart.update(); // Update chart to show/hide tooltip
+
+                    // Handle custom logo and insight logic
+                    const activeIndex = elements.length > 0 ? elements[0].index : null;
+                    if (activeIndex !== lastHoveredIndex) {
+                        lastHoveredIndex = activeIndex;
+                        logos.forEach(logo => logo.classList.remove('logo-visible'));
+                        if (activeIndex !== null) {
+                            insightItems.forEach((item, index) => {
+                                item.classList.toggle('hidden-insight', index !== activeIndex);
+                            });
+                            const activeLogo = document.querySelector(`#${logoContainerId} .chart-logo[data-index="${activeIndex}"]`);
+                            if (activeLogo) activeLogo.classList.add('logo-visible');
+                        } else {
+                            insightItems.forEach(item => item.classList.remove('hidden-insight'));
+                        }
+                    }
+                };
+                
+                canvas.addEventListener('mouseout', () => {
+                     if (lastHoveredIndex !== null) {
+                        lastHoveredIndex = null;
+                        insightItems.forEach(item => item.classList.remove('hidden-insight'));
+                        logos.forEach(logo => logo.classList.remove('logo-visible'));
+                     }
+                });
+
+                return handleHover;
+            }
+            
+            function initGlobalChart() {
+                const ctx = document.getElementById('globalMarketShareChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie', 
+                    data: { labels: ['Toyota', 'Volkswagen', 'Tesla', 'Other Manufacturers'], datasets: [{ label: 'Global Market Share %', data: [10.5, 7.8, 4, 77.7], backgroundColor: ['#EF4444', '#3B82F6', '#2DD4BF', '#A8A29E'], borderColor: '#1f2937', borderWidth: 4, hoverOffset: 25 }] }, 
+                    options: { ...commonChartOptions, onHover: setupChartHover('globalMarketShareChart', 'global-insights', 'global-logo-container') }
+                });
+            }
+
+            function initIndianChart() {
+                const ctx = document.getElementById('indianMarketShareChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar', 
+                    data: { labels: ['Maruti Suzuki', 'Hyundai', 'Tata Motors', 'Mahindra', 'Others'], datasets: [{ label: 'Indian Market Share %', data: [40, 15, 14, 7, 24], backgroundColor: ['#EF4444', '#3B82F6', '#F59E0B', '#10B981', '#8B5CF6'], borderRadius: 5 }] }, 
+                    options: { ...commonChartOptions, indexAxis: 'y', plugins: { ...commonChartOptions.plugins, legend: { display: false } }, scales: { x: { grid: { color: gridColor }, ticks: { color: lightTextColor, font: { weight: 'bold', size: 16 } } }, y: { grid: { display: false }, ticks: { color: lightTextColor, font: { weight: 'bold', size: 16 } } } }, onHover: setupChartHover('indianMarketShareChart', 'indian-insights', 'indian-logo-container') }
+                });
+            }
+            showSlide(0);
+        });
+    </script>
+</body>
+</html>
+
